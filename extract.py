@@ -195,13 +195,29 @@ def _make_combo_item(name, portion, category='Other'):
         'arabic_name':      name,
     }
 
+def _combo_key(combo_name):
+    """The key a combo is stored under in COMBOS / COMBO_FIXED_ITEMS.
+
+    Toters renames combos for a season ("Meat Combo" became "Meat Holiday
+    Combo"). The regular combo's fixed items (grill, fries) and Biscuits &
+    Raha are looked up by name, so a renamed combo used to match nothing and
+    printed without them. An exact match always wins, so a combo that was set
+    up under its seasonal name keeps working; otherwise the seasonal word is
+    dropped and the regular combo is used.
+    """
+    name = ' '.join(combo_name.lower().split())
+    if name in COMBOS:
+        return name
+    plain = ' '.join(re.sub(r'\bholiday\b', ' ', name).split())
+    return plain if plain in COMBOS else name
+
 def _parse_combo_components(lines, start_i, combo_name, combo_qty_str):
     try:
         combo_qty = int(float(combo_qty_str))
     except (TypeError, ValueError):
         combo_qty = 1
 
-    combo_name_lower = combo_name.lower().strip()
+    combo_name_lower = _combo_key(combo_name)
     combo_def = COMBOS.get(combo_name_lower, {})
 
     # A comment on a combo ("Pls send cutlery and bread") applies to the whole
